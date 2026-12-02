@@ -1,0 +1,18 @@
+include MANIFEST.in
+include requirements.txt
+include *.json
+include *.md
+include *.py
+include *.txt
+recursive-include lab_integration *.css
+recursive-include lab_integration *.csv
+recursive-include lab_integration *.html
+recursive-include lab_integration *.ico
+recursive-include lab_integration *.js
+recursive-include lab_integration *.json
+recursive-include lab_integration *.md
+recursive-include lab_integration *.png
+recursive-include lab_integration *.py
+recursive-include lab_integration *.svg
+recursive-include lab_integration *.txt
+recursive-exclude lab_integration *.pyc
