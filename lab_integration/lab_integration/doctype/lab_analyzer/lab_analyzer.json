@@ -1,0 +1,196 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:analyzer_name",
+ "creation": "2026-12-02 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "analyzer_name",
+  "enabled",
+  "protocol",
+  "column_break_main",
+  "manufacturer",
+  "model",
+  "serial_no",
+  "connection_section",
+  "device_ip",
+  "gateway_port",
+  "column_break_conn",
+  "result_types",
+  "codes_section",
+  "test_codes",
+  "status_section",
+  "last_seen",
+  "last_sample",
+  "column_break_status",
+  "last_error",
+  "notes_section",
+  "notes"
+ ],
+ "fields": [
+  {
+   "description": "Must be exactly the same as \"name\" in the gateway config.json (e.g. AU480)",
+   "fieldname": "analyzer_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Analyzer Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "1",
+   "description": "When unticked, results from this analyzer are ignored",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "protocol",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Protocol",
+   "options": "\nBeckman AU\nASTM\nHL7\nOther"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "manufacturer",
+   "fieldtype": "Data",
+   "label": "Manufacturer"
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model"
+  },
+  {
+   "fieldname": "serial_no",
+   "fieldtype": "Data",
+   "label": "Serial No"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "connection_section",
+   "fieldtype": "Section Break",
+   "label": "Connection & Matching"
+  },
+  {
+   "description": "IP of the analyzer or its serial-to-TCP converter (for reference)",
+   "fieldname": "device_ip",
+   "fieldtype": "Data",
+   "label": "Device / Converter IP"
+  },
+  {
+   "description": "TCP port the gateway listens on for this analyzer (for reference)",
+   "fieldname": "gateway_port",
+   "fieldtype": "Int",
+   "label": "Gateway Port"
+  },
+  {
+   "fieldname": "column_break_conn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Blood\nGroup",
+   "description": "Lab Result \"type\" values this analyzer may update, one per line. Empty = any type.",
+   "fieldname": "result_types",
+   "fieldtype": "Small Text",
+   "label": "Lab Result Types"
+  },
+  {
+   "fieldname": "codes_section",
+   "fieldtype": "Section Break",
+   "label": "Test Codes"
+  },
+  {
+   "description": "The code the analyzer sends (e.g. 097) and the Lab Test Template it fills (e.g. Sodium). Codes are unique per analyzer; the same template may appear in several analyzers.",
+   "fieldname": "test_codes",
+   "fieldtype": "Table",
+   "label": "Test Codes",
+   "options": "Lab Analyzer Test"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "status_section",
+   "fieldtype": "Section Break",
+   "label": "Status"
+  },
+  {
+   "fieldname": "last_seen",
+   "fieldtype": "Datetime",
+   "label": "Last Result Received",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_sample",
+   "fieldtype": "Data",
+   "label": "Last Sample ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last Problem",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-02 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Lab Integration",
+ "name": "Lab Analyzer",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Lab Analyzer Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
