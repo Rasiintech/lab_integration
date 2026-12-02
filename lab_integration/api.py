@@ -14,7 +14,10 @@ Code -> template resolution:
     2. fallback: Lab Test Template.machine_test == code (old setup, if that field exists)
 
 Rules:
-    - only draft Lab Results (docstatus 0) are changed; submitted ones are reported, never touched
+    - draft Lab Results (docstatus 0) are always updated
+    - submitted ones (docstatus 1) only if the Lab Analyzer has "Update Submitted Lab Results" ticked,
+      and only through Frappe's normal update-after-submit rules (fields with Allow on Submit)
+    - cancelled ones (docstatus 2) are never touched
     - saves run as the calling (integration) user, so normal Lab Result permissions apply
     - every change is recorded as a comment on the Lab Result ("Results from AU480: Sodium: - -> 136.8")
 """
@@ -47,6 +50,7 @@ def get_analyzer_config(analyzer):
         cfg = {
             "enabled": bool(doc.enabled),
             "result_types": [t for t in (doc.result_types or "").splitlines() if t.strip()],
+            "update_submitted": bool(doc.get("update_submitted")),
             "codes": codes,
         }
         frappe.cache().hset(CACHE_KEY, analyzer, cfg)
@@ -138,9 +142,13 @@ def post_results(analyzer, sample_id, results):
         return out
 
     used = set()
+    out["errors"] = []
+    updatable = [lr for lr in lab_results
+                 if lr.docstatus == 0 or (lr.docstatus == 1 and cfg.get("update_submitted"))]
     for lr in lab_results:
-        if lr.docstatus != 0:
-            out["submitted"].append(lr.name)
+        if lr not in updatable:
+            if lr.docstatus == 1:
+                out["submitted"].append(lr.name)
             continue
         doc = frappe.get_doc("Lab Result", lr.name)
         changes = []
@@ -154,18 +162,28 @@ def post_results(analyzer, sample_id, results):
             if old != value:
                 row.result_value = value
                 changes.append(f"{row.get('lab_test_name')}: {old or '-'} -> {value}")
-        if changes:
+        if not changes:
+            continue
+        after_submit = doc.docstatus == 1
+        try:
             doc.flags.lab_analyzer = analyzer
-            doc.save()
-            doc.add_comment("Comment", _("Results from {0}: {1}").format(analyzer, "; ".join(changes)))
-            out["updated"].append({"name": doc.name, "changes": changes})
+            doc.save()          # submitted docs: Frappe enforces Allow on Submit + permissions
+        except (frappe.UpdateAfterSubmitError, frappe.PermissionError) as exc:
+            frappe.local.message_log = []      # don't return the popup message to the gateway
+            out["errors"].append({"name": doc.name, "error": cstr(exc) or exc.__class__.__name__})
+            continue
+        note = _(" (after submit)") if after_submit else ""
+        doc.add_comment("Comment", _("Results from {0}{1}: {2}").format(analyzer, note, "; ".join(changes)))
+        out["updated"].append({"name": doc.name, "changes": changes, "after_submit": after_submit})
 
-    has_open = any(lr.docstatus == 0 for lr in lab_results)
+    has_open = bool(updatable)
     if has_open:
         out["not_on_result"] = sorted({wanted[k][0] for k in wanted if k not in used})
 
     if out["updated"]:
         out["status"] = "updated"
+    elif out["errors"]:
+        out["status"] = "error"
     elif not has_open:
         out["status"] = "submitted"
     elif used:
@@ -174,7 +192,10 @@ def post_results(analyzer, sample_id, results):
         out["status"] = "no_matching_rows"
 
     problem = None
-    if out["status"] in ("no_matching_rows", "submitted"):
+    if out["errors"]:
+        problem = _("Sample {0}: could not update {1}").format(
+            sample_id, "; ".join(f"{e['name']}: {e['error']}" for e in out["errors"]))
+    elif out["status"] in ("no_matching_rows", "submitted"):
         problem = _("Sample {0}: {1}").format(sample_id, out["status"].replace("_", " "))
     elif out["unmapped"]:
         problem = _("Sample {0}: unmapped codes {1}").format(sample_id, ", ".join(out["unmapped"]))

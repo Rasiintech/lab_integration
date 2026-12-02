@@ -1,8 +1,8 @@
 {
  "actions": [],
- "allow_rename": 1,
+ "allow_import": 1,
  "autoname": "field:analyzer_name",
- "creation": "2026-12-02 12:00:00.000000",
+ "creation": "2026-12-02 15:00:35.684515",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
@@ -19,6 +19,7 @@
   "gateway_port",
   "column_break_conn",
   "result_types",
+  "update_submitted",
   "codes_section",
   "test_codes",
   "status_section",
@@ -103,6 +104,13 @@
    "label": "Lab Result Types"
   },
   {
+   "default": "0",
+   "description": "Also write results into SUBMITTED Lab Results (only fields that are editable after submit, e.g. Result Value). Cancelled Lab Results are never changed. Every change is recorded as a comment.",
+   "fieldname": "update_submitted",
+   "fieldtype": "Check",
+   "label": "Update Submitted Lab Results"
+  },
+  {
    "fieldname": "codes_section",
    "fieldtype": "Section Break",
    "label": "Test Codes"
@@ -156,7 +164,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-02 12:00:00.000000",
+ "modified": "2026-12-02 15:02:19.028523",
  "modified_by": "Administrator",
  "module": "Lab Integration",
  "name": "Lab Analyzer",
